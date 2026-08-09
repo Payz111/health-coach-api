@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+httpx
+pytest
+pytest-cov
+ruff
+pyyaml
+streamlit
+scikit-learn

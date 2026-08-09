@@ -1,0 +1,184 @@
+openapi: 3.1.0
+info:
+  title: Health Coach API
+  version: 0.1.0
+  description: >
+    Training-load coach. Logs workouts, computes ACWR (acute:chronic workload
+    ratio) and returns a push/hold/rest recommendation with an overtraining
+    risk score. This file is the single source of truth for the API contract.
+
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+
+  /workouts:
+    post:
+      summary: Log a workout
+      operationId: createWorkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutIn"
+      responses:
+        "201":
+          description: Workout stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
+        "422":
+          description: Validation error
+    get:
+      summary: List workouts
+      operationId: listWorkouts
+      responses:
+        "200":
+          description: All workouts, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workout"
+
+  /metrics:
+    get:
+      summary: Current training-load metrics
+      operationId: getMetrics
+      responses:
+        "200":
+          description: Acute/chronic load and ACWR
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metrics"
+ 
+  /metrics/history:
+    get:
+      summary: Historical training-load metrics by date
+      operationId: getMetricsHistory
+      responses:
+        "200":
+          description: Array of daily metrics points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MetricsPoint"
+ 
+  /recommendation:
+    get:
+      summary: Training recommendation
+      operationId: getRecommendation
+      responses:
+        "200":
+          description: push/hold/rest decision with context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recommendation"
+
+components:
+  schemas:
+    WorkoutIn:
+      type: object
+      required: [date, duration_min, rpe]
+      properties:
+        date:
+          type: string
+          format: date
+          example: "2026-08-04"
+        duration_min:
+          type: integer
+          minimum: 1
+          maximum: 600
+          example: 60
+        rpe:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Rate of perceived exertion (1-10)
+          example: 7
+        type:
+          type: string
+          default: other
+          example: run
+
+    Workout:
+      allOf:
+        - $ref: "#/components/schemas/WorkoutIn"
+        - type: object
+          required: [id, session_load]
+          properties:
+            id:
+              type: integer
+            session_load:
+              type: number
+              description: duration_min * rpe
+              example: 420
+
+    Metrics:
+      type: object
+      required: [acute_load, chronic_load, acwr]
+      properties:
+        acute_load:
+          type: number
+          description: Sum of session_load over last 7 days
+        chronic_load:
+          type: number
+          description: Mean weekly session_load over last 28 days
+        acwr:
+          type: number
+          description: acute_load / chronic_load (0 if chronic_load == 0)
+
+    Recommendation:
+      type: object
+      required: [decision, acwr, risk_score, explanation]
+      properties:
+        decision:
+          type: string
+          enum: [push, hold, rest]
+        acwr:
+          type: number
+        risk_score:
+          type: number
+          minimum: 0
+          maximum: 1
+        explanation:
+          type: string
+
+    MetricsPoint:
+      type: object
+      required: [date, session_load, acute_load, chronic_load, acwr]
+      properties:
+        date:
+          type: string
+          format: date
+        session_load:
+          type: number
+        acute_load:
+          type: number
+        chronic_load:
+          type: number
+        acwr:
+          type: number

@@ -1,0 +1,1 @@
+Build a Streamlit dashboard at src/frontend/app.py that calls the API over HTTP: a workout-logging form, a load/ACWR-over-time chart, and a colored recommendation card (push=green, hold=amber, rest=red). Never import src/ml or the DB.

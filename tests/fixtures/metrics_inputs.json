@@ -1,0 +1,17 @@
+{
+  "as_of": "2026-08-04",
+  "workouts": [
+    { "date": "2026-08-04", "duration_min": 60, "rpe": 7, "type": "run" },
+    { "date": "2026-08-01", "duration_min": 30, "rpe": 5, "type": "bike" },
+    { "date": "2026-07-28", "duration_min": 45, "rpe": 6, "type": "swim" },
+    { "date": "2026-07-10", "duration_min": 60, "rpe": 6, "type": "run" }
+  ],
+  "expected": {
+    "session_loads": [420, 150, 270, 360],
+    "acute_load": 570,
+    "chronic_load": 300,
+    "acwr": 1.9,
+    "acwr_rounded": 1.9,
+    "risk_score": 1.0
+  }
+}
